@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vantage · Painel de Administração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:     #B8A040;
+  --gold-lt:  #F5F0DC;
+  --gold-dk:  #9A8530;
+  --navy:     #1F3355;
+  --navy-lt:  #EEF1F7;
+  --navy-dk:  #152540;
+  --bg:       #F0F2F5;
+  --surface:  #FFFFFF;
+  --border:   #E2E6EC;
+  --text1:    #111827;
+  --text2:    #4B5563;
+  --text3:    #9CA3AF;
+  --green:    #16A34A;
+  --green-lt: #F0FDF4;
+  --red:      #DC2626;
+  --red-lt:   #FEF2F2;
+  --amber:    #D97706;
+  --amber-lt: #FFFBEB;
+  --radius:   8px;
+  --shadow:   0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.10);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text1); min-height: 100vh; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; }
+
+/* HEADER */
+#header {
+  background: var(--navy-dk);
+  height: 56px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-v {
+  width: 32px; height: 32px; border-radius: 7px;
+  background: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #fff;
+}
+.logo strong { font-size: 14px; color: #fff; }
+.logo span { font-size: 11px; color: rgba(255,255,255,.4); margin-left: 4px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.admin-badge {
+  background: var(--gold); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+/* LAYOUT */
+#app { display: flex; min-height: calc(100vh - 56px); }
+#sidebar {
+  width: 220px; background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 10px; flex-shrink: 0;
+}
+#main { flex: 1; padding: 24px; overflow-y: auto; }
+
+/* SIDEBAR NAV */
+.nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text3); padding: 10px 10px 4px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 10px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  transition: all .15s; margin-bottom: 2px;
+}
+.nav-btn:hover { background: var(--bg); color: var(--text1); }
+.nav-btn.active { background: var(--navy-lt); color: var(--navy); font-weight: 600; }
+.nav-btn .icon { font-size: 16px; }
+.nav-badge-n {
+  margin-left: auto; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin-bottom: 6px; }
+.stat-val { font-size: 28px; font-weight: 700; }
+.stat.navy .stat-val { color: var(--navy); }
+.stat.gold .stat-val  { color: var(--gold-dk); }
+.stat.green .stat-val { color: var(--green); }
+.stat.red .stat-val   { color: var(--red); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  transition: all .15s;
+}
+.btn-gold   { background: var(--gold); color: #fff; }
+.btn-gold:hover { background: var(--gold-dk); }
+.btn-navy   { background: var(--navy); color: #fff; }
+.btn-navy:hover { background: var(--navy-dk); }
+.btn-ghost  { background: var(--bg); border: 1px solid var(--border); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+.btn-danger { background: var(--red-lt); color: var(--red); border: 1px solid #fca5a5; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-green  { background: var(--green-lt); color: var(--green); border: 1px solid #86efac; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text3); padding: 8px 12px;
+  border-bottom: 2px solid var(--border); text-align: left; background: var(--bg);
+}
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: var(--bg); }
+.tbl td .actions { display: flex; gap: 6px; }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* BADGE */
+.badge { display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge-green  { background: var(--green-lt); color: var(--green); }
+.badge-red    { background: var(--red-lt);   color: var(--red); }
+.badge-amber  { background: var(--amber-lt); color: var(--amber); }
+.badge-navy   { background: var(--navy-lt);  color: var(--navy); }
+.badge-gold   { background: var(--gold-lt);  color: var(--gold-dk); }
+.badge-gray   { background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row { margin-bottom: 12px; }
+.form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.form-row input, .form-row select, .form-row textarea {
+  width: 100%; padding: 8px 10px; border: 1.5px solid var(--border);
+  border-radius: 6px; font-size: 13px; color: var(--text1); background: var(--surface);
+  transition: border-color .15s;
+}
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(184,160,64,.1);
+}
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 4px; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 20px;
+}
+.modal {
+  background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-md);
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 22px;
+}
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px; color: var(--navy); }
+
+/* LOGIN */
+#login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--navy-dk), var(--navy));
+}
+.login-box {
+  background: var(--surface); border-radius: 12px; padding: 32px;
+  width: 100%; max-width: 380px; box-shadow: var(--shadow-md);
+}
+.login-logo { text-align: center; margin-bottom: 24px; }
+.login-logo .v {
+  width: 56px; height: 56px; background: var(--gold); border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 12px;
+}
+.login-logo h1 { font-size: 18px; font-weight: 700; color: var(--navy); }
+.login-logo p { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+  background: var(--navy); color: #fff; padding: 10px 16px;
+  border-radius: 8px; font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-md); display: none;
+}
+#toast.show { display: block; }
+#toast.success { background: var(--green); }
+#toast.error   { background: var(--red); }
+
+/* SEARCH */
+.search-bar {
+  display: flex; gap: 8px; margin-bottom: 14px; align-items: center;
+}
+.search-bar input {
+  flex: 1; padding: 8px 12px; border: 1.5px solid var(--border);
+  border-radius: 6px; font-size: 13px;
+}
+.search-bar input:focus { outline: none; border-color: var(--gold); }
+
+/* OC STATUS */
+.oc-estado {
+  display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot-pend { background: var(--amber); }
+.dot-trat { background: var(--navy); }
+.dot-res  { background: var(--green); }
+
+/* QUADRANTE PILLS */
+.qpill {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px; background: var(--navy-lt); color: var(--navy);
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="v">V</div>
+      <h1>Vantage Condomínios</h1>
+      <p>Painel de Administração</p>
+    </div>
+    <div class="form-row">
+      <label>Chave de acesso</label>
+      <input type="password" id="admin-key" placeholder="••••••••••••••••••••"
+        onkeydown="if(event.key==='Enter')entrar()">
+    </div>
+    <button class="btn btn-navy" style="width:100%;justify-content:center;padding:10px" onclick="entrar()">
+      Entrar no painel
+    </button>
+    <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px">
+      Acesso restrito — equipa Vantage
+    </p>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" style="display:none">
+  <header id="header">
+    <div class="logo">
+      <div class="logo-v">V</div>
+      <strong>Vantage Condomínios</strong>
+      <span>·</span>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <div class="header-right">
+      <span style="font-size:12px;color:rgba(255,255,255,.4)" id="sync-info"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()" style="color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)">Sair</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <nav id="sidebar">
+      <div class="nav-section">Gestão</div>
+      <button class="nav-btn active" onclick="setTab('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="setTab('edificios')" id="nav-edificios">
+        <span class="icon">🏢</span> Edifícios
+      </button>
+      <button class="nav-btn" onclick="setTab('condominos')" id="nav-condominos">
+        <span class="icon">👥</span> Condóminos
+      </button>
+      <div class="nav-section">App</div>
+      <button class="nav-btn" onclick="setTab('ocorrencias')" id="nav-ocorrencias">
+        <span class="icon">📋</span> Ocorrências
+        <span class="nav-badge-n" id="badge-oc" style="display:none">0</span>
+      </button>
+    </nav>
+
+    <main id="main">
+      <!-- conteúdo dinâmico -->
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)fecharModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+const API = 'https://vantage-api-production-fc45.up.railway.app';
+let ADMIN_KEY = '';
+let TAB = 'dashboard';
+
+// DADOS LOCAIS (sincronizados com API)
+let DB = {
+  edificios: [],
+  condominos: [],
+  ocorrencias: []
+};
+
+// ═══════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════
+function entrar() {
+  const key = document.getElementById('admin-key').value.trim();
+  if (!key) { toastMsg('Introduza a chave de acesso', 'error'); return; }
+  ADMIN_KEY = key;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('painel').style.display = 'block';
+  inicializar();
+}
+
+function logout() {
+  ADMIN_KEY = '';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('painel').style.display = 'none';
+  document.getElementById('admin-key').value = '';
+}
+
+// ═══════════════════════════════════════════════════════
+// INICIALIZAR
+// ═══════════════════════════════════════════════════════
+async function inicializar() {
+  carregarEdificiosLocais();
+  carregarCondominosLocais();
+  await carregarOcorrencias();
+  setTab('dashboard');
+  document.getElementById('sync-info').textContent =
+    'Última actualização: ' + new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ═══════════════════════════════════════════════════════
+// EDIFÍCIOS — dados do JSON v3
+// ═══════════════════════════════════════════════════════
+const EDIFICIOS_INIT = [
+  {id:1, nome:"Atlântico Corpo I (RASA314)", morada:"Rua da Rasa, 306-324, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"901170500", fracoes:28, zonas:3, seguroColetivo:false},
+  {id:2, nome:"ACF 46a56 (ACF56)", morada:"Pcta A.C. Figueiredo, 46-56, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"901552666", fracoes:34, zonas:2, seguroColetivo:false},
+  {id:3, nome:"Cedofeita 190_192", morada:"Rua de Cedofeita, 190-192, Porto", quadrante:"Porto", rota:"Segunda", nipc:"902249363", fracoes:6, zonas:2, seguroColetivo:false},
+  {id:5, nome:"São Cristóvão 1653-1663", morada:"Av. S. Cristóvão 1653, Nogueira", quadrante:"Leste", rota:"Sexta", nipc:"901290971", fracoes:25, zonas:0, seguroColetivo:false},
+  {id:12, nome:"Unique Gaia S. Jorge", morada:"Rua de São Jorge 334, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902256971", fracoes:26, zonas:2, seguroColetivo:false},
+  {id:13, nome:"Faria Guimarães 172 (FG172)", morada:"Rua Faria Guimarães 172, Porto", quadrante:"Porto", rota:"Segunda", nipc:"902270206", fracoes:5, zonas:2, seguroColetivo:true},
+  {id:14, nome:"APB 41 (Rio Tinto)", morada:"R. P. António C. Leite 41, Rio Tinto", quadrante:"Leste", rota:"Sexta", nipc:"901429686", fracoes:29, zonas:1, seguroColetivo:false},
+  {id:15, nome:"Cais Lugan 224", morada:"Cais do Lugan 224, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902097997", fracoes:30, zonas:3, seguroColetivo:true},
+  {id:18, nome:"ARSIL 7", morada:"Rua da Arrábida 89, Canidelo VNG", quadrante:"VNG Costa", rota:"Quinta", nipc:"902276328", fracoes:30, zonas:1, seguroColetivo:false},
+  {id:21, nome:"Moreira Assunção (MA54)", morada:"Rua Moreira de Assunção 52-54, Porto", quadrante:"Porto", rota:"Segunda", nipc:"901628379", fracoes:6, zonas:2, seguroColetivo:false},
+  {id:23, nome:"Alfredo Keil 30", morada:"Rua Alfredo Keil 30, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902280279", fracoes:6, zonas:0, seguroColetivo:false},
+  {id:28, nome:"Santa Marinha Residence (SMR2898)", morada:"Rua das Matas 304-322, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902289306", fracoes:55, zonas:4, seguroColetivo:true},
+  {id:29, nome:"Gonçalo Cristóvão 332 (GC332)", morada:"Rua Gonçalo Cristóvão 328-332, Porto", quadrante:"Porto", rota:"Segunda", nipc:"901315737", fracoes:13, zonas:2, seguroColetivo:true},
+  {id:30, nome:"GaiaCentro 1105-1115 (GC1111)", morada:"Rua 14 Outubro 1105-1111, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902301179", fracoes:37, zonas:3, seguroColetivo:false},
+  {id:31, nome:"Cristal Living", morada:"Rua Manuel P. Domingues 112-140, VNG", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902220039", fracoes:22, zonas:2, seguroColetivo:false},
+  {id:32, nome:"Ramalhão 161_167 (Ermesinde)", morada:"Rua Ramalhão 161-167, Ermesinde", quadrante:"Norte/Maia", rota:"Quinta", nipc:"901784583", fracoes:16, zonas:3, seguroColetivo:false},
+  {id:33, nome:"ZEN Av. República 1304", morada:"Av. República 1304, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902064690", fracoes:14, zonas:0, seguroColetivo:false},
+  {id:34, nome:"Douro Atlântico I (DA1)", morada:"Rua de Calisto 199, Canidelo", quadrante:"VNG Costa", rota:"Quinta", nipc:"902264001", fracoes:23, zonas:0, seguroColetivo:false},
+  {id:35, nome:"Nicolau D'Almeida 776", morada:"Rua J. Nicolau Almeida 776, VNG", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902292293", fracoes:26, zonas:0, seguroColetivo:false},
+  {id:36, nome:"Villar 113 a 165", morada:"Rua Conselheiro Fonseca 113-165, VNG", quadrante:"Leste", rota:"Sexta", nipc:"902052616", fracoes:33, zonas:12, seguroColetivo:false},
+  {id:37, nome:"UNIQUE Street Residence (USR)", morada:"Rua Costa Cabral 2429, Porto", quadrante:"Porto", rota:"Segunda", nipc:"902310852", fracoes:9, zonas:0, seguroColetivo:false},
+  {id:38, nome:"República Residence IV", morada:"Rua 25 de Abril 209, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902250248", fracoes:32, zonas:0, seguroColetivo:false},
+  {id:39, nome:"Solar Montanha 299", morada:"Rua da Montanha 299, V.N. Gaia", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902289055", fracoes:16, zonas:0, seguroColetivo:false},
+  {id:40, nome:"Fabril Norte Joaquim Pinto 8", morada:"Rua Joaquim Pinto 8, Sra. da Hora", quadrante:"Norte/Maia", rota:"Quinta", nipc:"902126440", fracoes:12, zonas:2, seguroColetivo:true},
+  {id:41, nome:"Belo Horizonte IV lt3", morada:"Rua Gen. H. Delgado 94, Pedrouços", quadrante:"Norte/Maia", rota:"Quinta", nipc:"901741876", fracoes:32, zonas:2, seguroColetivo:false},
+  {id:42, nome:"Antero Quental 90", morada:"Rua Antero de Quental 90, VNG", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"902205145", fracoes:6, zonas:0, seguroColetivo:false},
+  {id:43, nome:"Agro Moinhos 199", morada:"Rua Agro de Moinhos 199, VNG", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"901067474", fracoes:14, zonas:0, seguroColetivo:false},
+  {id:44, nome:"Escola de Laborim 306-511", morada:"Rua Escola de Laborim 306, Mafamude", quadrante:"VNG Centro", rota:"Ter/Qua", nipc:"900416645", fracoes:122, zonas:3, seguroColetivo:false},
+  {id:45, nome:"Faria Guimarães 108 (FG104_112)", morada:"Rua Faria de Guimarães 104-112, Porto", quadrante:"Porto", rota:"Segunda", nipc:"901548472", fracoes:27, zonas:5, seguroColetivo:false}
+];
+
+const QUADRANTES = ["Porto","VNG Centro","VNG Costa","Norte/Maia","Leste"];
+const ROTAS = ["Segunda","Ter/Qua","Quinta","Sexta"];
+let nextEdId = 100;
+
+function carregarEdificiosLocais() {
+  const raw = localStorage.getItem('vantage_admin_edificios');
+  DB.edificios = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(EDIFICIOS_INIT));
+  nextEdId = Math.max(...DB.edificios.map(e=>e.id), 99) + 1;
+}
+function guardarEdificios() {
+  localStorage.setItem('vantage_admin_edificios', JSON.stringify(DB.edificios));
+}
+
+// ═══════════════════════════════════════════════════════
+// CONDÓMINOS
+// ═══════════════════════════════════════════════════════
+function carregarCondominosLocais() {
+  const raw = localStorage.getItem('vantage_admin_condominos');
+  DB.condominos = raw ? JSON.parse(raw) : [
+    {id:'c001', nome:'João Silva (TESTE)', email:'joao@teste.pt', fracao:'3º Dto', edificioIds:[15,28]},
+    {id:'c002', nome:'Maria Santos (TESTE)', email:'maria@teste.pt', fracao:'1º Esq', edificioIds:[1]},
+  ];
+}
+function guardarCondominos() {
+  localStorage.setItem('vantage_admin_condominos', JSON.stringify(DB.condominos));
+}
+
+// ═══════════════════════════════════════════════════════
+// OCORRÊNCIAS — via API
+// ═══════════════════════════════════════════════════════
+async function carregarOcorrencias() {
+  try {
+    const r = await fetch(API + '/v1/admin/ocorrencias', {
+      headers: {'x-admin-key': ADMIN_KEY}
+    });
+    if (r.ok) {
+      const d = await r.json();
+      DB.ocorrencias = d.ocorrencias || [];
+    }
+  } catch(e) {
+    DB.ocorrencias = [];
+  }
+  const pend = DB.ocorrencias.filter(o=>!o.feito).length;
+  const badge = document.getElementById('badge-oc');
+  if (pend > 0) { badge.style.display=''; badge.textContent = pend; }
+  else badge.style.display='none';
+}
+
+async function marcarOcResolvida(id, obs) {
+  try {
+    await fetch(API + '/v1/ocorrencias/' + id + '/feito', {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json', 'x-admin-key': ADMIN_KEY,
+        'Authorization': 'Bearer admin'},
+      body: JSON.stringify({feito: true, obs})
+    });
+    await carregarOcorrencias();
+    renderTab();
+    toastMsg('Ocorrência marcada como resolvida ✓', 'success');
+  } catch(e) { toastMsg('Erro ao actualizar', 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════
+function setTab(tab) {
+  TAB = tab;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+tab);
+  if (nb) nb.classList.add('active');
+  renderTab();
+}
+
+function renderTab() {
+  const m = document.getElementById('main');
+  if (TAB==='dashboard')  m.innerHTML = renderDashboard();
+  if (TAB==='edificios')  m.innerHTML = renderEdificios();
+  if (TAB==='condominos') m.innerHTML = renderCondominos();
+  if (TAB==='ocorrencias') m.innerHTML = renderOcorrencias();
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard() {
+  const totalFrac = DB.edificios.reduce((a,e)=>a+e.fracoes,0);
+  const comSeg    = DB.edificios.filter(e=>e.seguroColetivo).length;
+  const ocPend    = DB.ocorrencias.filter(o=>!o.feito).length;
+  const ocTotal   = DB.ocorrencias.length;
+
+  const porQuad = {};
+  QUADRANTES.forEach(q => {
+    const eds = DB.edificios.filter(e=>e.quadrante===q);
+    porQuad[q] = { eds: eds.length, frac: eds.reduce((a,e)=>a+e.fracoes,0) };
+  });
+
+  return `
+    <h1 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:18px">Dashboard</h1>
+    <div class="stats">
+      <div class="stat navy"><div class="stat-label">Edifícios</div><div class="stat-val">${DB.edificios.length}</div></div>
+      <div class="stat gold"><div class="stat-label">Total frações</div><div class="stat-val">${totalFrac}</div></div>
+      <div class="stat green"><div class="stat-label">Condóminos</div><div class="stat-val">${DB.condominos.length}</div></div>
+      <div class="stat red"><div class="stat-label">Oc. pendentes</div><div class="stat-val">${ocPend}</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">📍 Por quadrante</div>
+        <table class="tbl">
+          <thead><tr><th>Quadrante</th><th>Edifícios</th><th>Frações</th></tr></thead>
+          <tbody>
+            ${QUADRANTES.map(q=>`
+              <tr>
+                <td><span class="qpill">${q}</span></td>
+                <td style="font-weight:600">${porQuad[q]?.eds||0}</td>
+                <td>${porQuad[q]?.frac||0}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">📱 Ocorrências App</div>
+        ${!ocTotal ? `<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">Sem ocorrências ainda</div>` :
+        `<table class="tbl">
+          <thead><tr><th>Ref.</th><th>Tipo</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${DB.ocorrencias.slice(0,5).map(o=>`
+              <tr>
+                <td class="mono" style="color:var(--gold-dk)">${o.referencia||'-'}</td>
+                <td>${o.tipo}</td>
+                <td><span class="oc-estado">
+                  <span class="dot ${o.feito?'dot-res':'dot-pend'}"></span>
+                  ${o.feito?'Resolvida':'Pendente'}
+                </span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`}
+        ${ocTotal>5?`<div style="font-size:12px;color:var(--text3);margin-top:8px;text-align:center">${ocTotal} total · <button onclick="setTab('ocorrencias')" style="color:var(--gold);font-size:12px;cursor:pointer">Ver todas</button></div>`:''}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// EDIFÍCIOS
+// ═══════════════════════════════════════════════════════
+function renderEdificios() {
+  const q = (document.getElementById('srch-ed')||{}).value?.toLowerCase()||'';
+  const filtro = DB.edificios.filter(e =>
+    !q || e.nome.toLowerCase().includes(q) || e.morada.toLowerCase().includes(q) || e.nipc.includes(q)
+  );
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h1 style="font-size:18px;font-weight:700;color:var(--navy)">Edifícios <span style="font-size:13px;font-weight:400;color:var(--text3)">(${DB.edificios.length})</span></h1>
+      <button class="btn btn-gold" onclick="modalNovoEdificio()">+ Novo edifício</button>
+    </div>
+    <div class="search-bar">
+      <input id="srch-ed" placeholder="Pesquisar por nome, morada ou NIPC…"
+        oninput="document.getElementById('main').innerHTML=renderEdificios()">
+      <select onchange="document.getElementById('main').innerHTML=renderEdificios()" id="filtro-quad" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+        <option value="">Todos os quadrantes</option>
+        ${QUADRANTES.map(q=>`<option>${q}</option>`).join('')}
+      </select>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>ID</th><th>Edifício</th><th>Quadrante</th><th>Rota</th>
+            <th style="text-align:center">Frações</th><th>NIPC</th><th>Info</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtro.map(e=>`
+            <tr>
+              <td class="mono" style="color:var(--text3)">${e.id}</td>
+              <td>
+                <div style="font-weight:600;font-size:13px">${e.nome}</div>
+                <div style="font-size:11px;color:var(--text3)">${e.morada}</div>
+              </td>
+              <td><span class="qpill">${e.quadrante}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${e.rota}</td>
+              <td style="text-align:center;font-weight:600">${e.fracoes}</td>
+              <td class="mono" style="font-size:11px;color:var(--text3)">${e.nipc}</td>
+              <td>${e.seguroColetivo?'<span class="badge badge-green">🛡 Seguro</span>':''}</td>
+              <td>
+                <div class="actions">
+                  <button class="btn btn-ghost btn-sm" onclick="modalEditarEdificio(${e.id})">✏️</button>
+                  <button class="btn btn-danger btn-sm" onclick="confirmarRemoverEdificio(${e.id})">🗑</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function modalNovoEdificio() {
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">🏢 Novo edifício</div>
+    <div class="form-grid">
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Nome *</label>
+        <input id="f-nome" placeholder="Ex: Quinta do Sol (QS123)">
+      </div>
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Morada *</label>
+        <input id="f-morada" placeholder="Ex: Rua das Flores nº10, 4400-000 V.N. Gaia">
+      </div>
+      <div class="form-row">
+        <label>NIPC *</label>
+        <input id="f-nipc" placeholder="9XXXXXXXXX" maxlength="9">
+      </div>
+      <div class="form-row">
+        <label>Quadrante *</label>
+        <select id="f-quad">
+          ${QUADRANTES.map(q=>`<option>${q}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Rota *</label>
+        <select id="f-rota">
+          ${ROTAS.map(r=>`<option>${r}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Nº frações</label>
+        <input id="f-frac" type="number" placeholder="0" min="0">
+      </div>
+      <div class="form-row">
+        <label>Nº zonas</label>
+        <input id="f-zonas" type="number" placeholder="0" min="0">
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;gap:8px;padding-top:20px">
+        <input type="checkbox" id="f-seg" style="width:auto">
+        <label for="f-seg" style="margin:0;cursor:pointer">Seguro coletivo</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="criarEdificio()">Criar edifício</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+function criarEdificio() {
+  const nome  = document.getElementById('f-nome').value.trim();
+  const morada= document.getElementById('f-morada').value.trim();
+  const nipc  = document.getElementById('f-nipc').value.trim();
+  const quad  = document.getElementById('f-quad').value;
+  const rota  = document.getElementById('f-rota').value;
+  const frac  = parseInt(document.getElementById('f-frac').value)||0;
+  const zonas = parseInt(document.getElementById('f-zonas').value)||0;
+  const seg   = document.getElementById('f-seg').checked;
+
+  if (!nome||!morada||!nipc) { toastMsg('Nome, morada e NIPC são obrigatórios','error'); return; }
+
+  const novo = {id: nextEdId++, nome, morada, quadrante:quad, rota, nipc, fracoes:frac, zonas, seguroColetivo:seg, responsavel:'RP'};
+  DB.edificios.push(novo);
+  guardarEdificios();
+  fecharModal();
+  setTab('edificios');
+  toastMsg('Edifício criado com sucesso ✓','success');
+}
+
+function modalEditarEdificio(id) {
+  const e = DB.edificios.find(e=>e.id===id);
+  if (!e) return;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">✏️ Editar edifício</div>
+    <div class="form-grid">
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Nome</label>
+        <input id="f-nome" value="${e.nome}">
+      </div>
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Morada</label>
+        <input id="f-morada" value="${e.morada}">
+      </div>
+      <div class="form-row">
+        <label>NIPC</label>
+        <input id="f-nipc" value="${e.nipc}">
+      </div>
+      <div class="form-row">
+        <label>Quadrante</label>
+        <select id="f-quad">${QUADRANTES.map(q=>`<option ${q===e.quadrante?'selected':''}>${q}</option>`).join('')}</select>
+      </div>
+      <div class="form-row">
+        <label>Rota</label>
+        <select id="f-rota">${ROTAS.map(r=>`<option ${r===e.rota?'selected':''}>${r}</option>`).join('')}</select>
+      </div>
+      <div class="form-row">
+        <label>Nº frações</label>
+        <input id="f-frac" type="number" value="${e.fracoes}">
+      </div>
+      <div class="form-row">
+        <label>Nº zonas</label>
+        <input id="f-zonas" type="number" value="${e.zonas}">
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;gap:8px;padding-top:20px">
+        <input type="checkbox" id="f-seg" style="width:auto" ${e.seguroColetivo?'checked':''}>
+        <label for="f-seg" style="margin:0;cursor:pointer">Seguro coletivo</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="guardarEdicaoEdificio(${id})">Guardar alterações</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+function guardarEdicaoEdificio(id) {
+  const e = DB.edificios.find(e=>e.id===id);
+  if (!e) return;
+  e.nome   = document.getElementById('f-nome').value.trim();
+  e.morada = document.getElementById('f-morada').value.trim();
+  e.nipc   = document.getElementById('f-nipc').value.trim();
+  e.quadrante = document.getElementById('f-quad').value;
+  e.rota   = document.getElementById('f-rota').value;
+  e.fracoes= parseInt(document.getElementById('f-frac').value)||0;
+  e.zonas  = parseInt(document.getElementById('f-zonas').value)||0;
+  e.seguroColetivo = document.getElementById('f-seg').checked;
+  guardarEdificios();
+  fecharModal();
+  setTab('edificios');
+  toastMsg('Edifício actualizado ✓','success');
+}
+
+function confirmarRemoverEdificio(id) {
+  const e = DB.edificios.find(e=>e.id===id);
+  if (!e) return;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title" style="color:var(--red)">⚠️ Remover edifício</div>
+    <p style="font-size:14px;margin-bottom:8px">Tens a certeza que queres remover:</p>
+    <div style="background:var(--red-lt);border-radius:8px;padding:12px;margin-bottom:18px">
+      <strong>${e.nome}</strong><br>
+      <span style="font-size:12px;color:var(--text2)">${e.morada}</span>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:16px">Esta acção não pode ser desfeita.</p>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="removerEdificio(${id})">Sim, remover</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+function removerEdificio(id) {
+  DB.edificios = DB.edificios.filter(e=>e.id!==id);
+  guardarEdificios();
+  fecharModal();
+  setTab('edificios');
+  toastMsg('Edifício removido','error');
+}
+
+// ═══════════════════════════════════════════════════════
+// CONDÓMINOS
+// ═══════════════════════════════════════════════════════
+function renderCondominos() {
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h1 style="font-size:18px;font-weight:700;color:var(--navy)">Condóminos <span style="font-size:13px;font-weight:400;color:var(--text3)">(${DB.condominos.length})</span></h1>
+      <button class="btn btn-gold" onclick="modalNovoCondomino()">+ Novo condómino</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="tbl">
+        <thead><tr><th>Nome</th><th>Email</th><th>Fração</th><th>Edifícios</th><th>Ações</th></tr></thead>
+        <tbody>
+          ${DB.condominos.map(c=>`
+            <tr>
+              <td style="font-weight:600">${c.nome}</td>
+              <td class="mono" style="font-size:12px">${c.email}</td>
+              <td><span class="badge badge-navy">${c.fracao}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${(c.edificioIds||[]).map(id=>{
+                const e=DB.edificios.find(e=>e.id===id);
+                return e?`<span class="badge badge-gray" style="margin:1px">${e.nome.split(' ')[0]}</span>`:'';
+              }).join('')}</td>
+              <td>
+                <div class="actions">
+                  <button class="btn btn-ghost btn-sm" onclick="modalEditarCondomino('${c.id}')">✏️</button>
+                  <button class="btn btn-danger btn-sm" onclick="removerCondomino('${c.id}')">🗑</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function modalNovoCondomino() {
+  const edOpts = DB.edificios.map(e=>`
+    <label style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;cursor:pointer">
+      <input type="checkbox" value="${e.id}" style="width:auto"> ${e.nome}
+    </label>`).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">👤 Novo condómino</div>
+    <div class="form-row"><label>Nome completo *</label><input id="c-nome" placeholder="Ex: João Silva"></div>
+    <div class="form-row"><label>Email *</label><input id="c-email" type="email" placeholder="joao@email.com"></div>
+    <div class="form-row"><label>Fração</label><input id="c-fracao" placeholder="Ex: 3º Dto"></div>
+    <div class="form-row">
+      <label>Edifícios associados</label>
+      <div style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:10px" id="ed-checks">${edOpts}</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="criarCondomino()">Criar condómino</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+function criarCondomino() {
+  const nome  = document.getElementById('c-nome').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const fracao= document.getElementById('c-fracao').value.trim();
+  const eds   = [...document.querySelectorAll('#ed-checks input:checked')].map(i=>parseInt(i.value));
+  if (!nome||!email) { toastMsg('Nome e email são obrigatórios','error'); return; }
+  const id = 'c' + Date.now();
+  DB.condominos.push({id, nome, email, fracao, edificioIds: eds});
+  guardarCondominos();
+  fecharModal();
+  setTab('condominos');
+  toastMsg('Condómino criado ✓','success');
+}
+
+function modalEditarCondomino(id) {
+  const c = DB.condominos.find(c=>c.id===id);
+  if (!c) return;
+  const edOpts = DB.edificios.map(e=>`
+    <label style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;cursor:pointer">
+      <input type="checkbox" value="${e.id}" ${(c.edificioIds||[]).includes(e.id)?'checked':''} style="width:auto"> ${e.nome}
+    </label>`).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">✏️ Editar condómino</div>
+    <div class="form-row"><label>Nome</label><input id="c-nome" value="${c.nome}"></div>
+    <div class="form-row"><label>Email</label><input id="c-email" type="email" value="${c.email}"></div>
+    <div class="form-row"><label>Fração</label><input id="c-fracao" value="${c.fracao||''}"></div>
+    <div class="form-row">
+      <label>Edifícios associados</label>
+      <div style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:10px" id="ed-checks">${edOpts}</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="guardarEdicaoCondomino('${id}')">Guardar</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+function guardarEdicaoCondomino(id) {
+  const c = DB.condominos.find(c=>c.id===id);
+  if (!c) return;
+  c.nome   = document.getElementById('c-nome').value.trim();
+  c.email  = document.getElementById('c-email').value.trim();
+  c.fracao = document.getElementById('c-fracao').value.trim();
+  c.edificioIds = [...document.querySelectorAll('#ed-checks input:checked')].map(i=>parseInt(i.value));
+  guardarCondominos();
+  fecharModal();
+  setTab('condominos');
+  toastMsg('Condómino actualizado ✓','success');
+}
+
+function removerCondomino(id) {
+  if (!confirm('Remover este condómino?')) return;
+  DB.condominos = DB.condominos.filter(c=>c.id!==id);
+  guardarCondominos();
+  setTab('condominos');
+  toastMsg('Condómino removido','error');
+}
+
+// ═══════════════════════════════════════════════════════
+// OCORRÊNCIAS
+// ═══════════════════════════════════════════════════════
+function renderOcorrencias() {
+  const pend = DB.ocorrencias.filter(o=>!o.feito);
+  const res  = DB.ocorrencias.filter(o=>o.feito);
+  const nomeEd = id => { const e=DB.edificios.find(e=>e.id===id); return e?e.nome:'Edifício '+id; };
+  const prazoLabel = {curto:'🔴 Curto',medio:'🟠 Médio',longo:'🔵 Longo'};
+
+  const linhas = (lista) => lista.map(o=>`
+    <tr>
+      <td class="mono" style="color:var(--gold-dk);font-size:12px">${o.referencia||'-'}</td>
+      <td>
+        <div style="font-weight:600;font-size:13px">${o.titulo}</div>
+        <div style="font-size:11px;color:var(--text3)">${nomeEd(o.edificioId)}</div>
+      </td>
+      <td><span class="badge badge-gray">${o.tipo}</span></td>
+      <td><span class="badge badge-${o.prazo==='curto'?'red':o.prazo==='medio'?'amber':'navy'}">${prazoLabel[o.prazo]||o.prazo}</span></td>
+      <td>${o.dataCriacao||'-'}</td>
+      <td>
+        ${!o.feito ? `<button class="btn btn-green btn-sm" onclick="modalResolverOc(${o.id})">✅ Resolver</button>`
+        : `<span class="badge badge-green">✓ ${o.dataFecho||'Resolvida'}</span>`}
+      </td>
+    </tr>`).join('');
+
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h1 style="font-size:18px;font-weight:700;color:var(--navy)">Ocorrências App</h1>
+      <button class="btn btn-ghost btn-sm" onclick="carregarOcorrencias().then(renderTab)">↻ Actualizar</button>
+    </div>
+
+    ${pend.length ? `
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+      <div style="padding:12px 16px;background:var(--amber-lt);border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--amber)">
+        ⏳ Pendentes (${pend.length})
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Ref.</th><th>Ocorrência</th><th>Tipo</th><th>Prazo</th><th>Data</th><th>Ação</th></tr></thead>
+        <tbody>${linhas(pend)}</tbody>
+      </table>
+    </div>` : `<div class="card" style="text-align:center;padding:24px;color:var(--green);font-weight:600">✅ Sem ocorrências pendentes</div>`}
+
+    ${res.length ? `
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;background:var(--green-lt);border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--green)">
+        ✅ Resolvidas (${res.length})
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Ref.</th><th>Ocorrência</th><th>Tipo</th><th>Prazo</th><th>Data</th><th>Estado</th></tr></thead>
+        <tbody>${linhas(res)}</tbody>
+      </table>
+    </div>` : ''}`;
+}
+
+function modalResolverOc(id) {
+  const o = DB.ocorrencias.find(o=>o.id===id);
+  if (!o) return;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title" style="color:var(--green)">✅ Resolver ocorrência</div>
+    <div style="background:var(--green-lt);border-radius:8px;padding:12px;margin-bottom:14px">
+      <strong>${o.titulo}</strong><br>
+      <span style="font-size:12px;color:var(--text2)">${o.tipo} · ${o.referencia||''}</span>
+    </div>
+    <div class="form-row">
+      <label>Nota de resolução (opcional)</label>
+      <textarea id="oc-obs" placeholder="Ex: Portão reparado. Motor substituído pelo técnico." style="min-height:80px"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-green" onclick="marcarOcResolvida(${id}, document.getElementById('oc-obs').value)">Marcar como resolvida</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL / TOAST / UTILS
+// ═══════════════════════════════════════════════════════
+function fecharModal() {
+  document.getElementById('modal').style.display='none';
+  document.getElementById('modal-body').innerHTML='';
+}
+
+let toastTimer;
+function toastMsg(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.className='', 3000);
+}
+</script>
+</body>
+</html>
