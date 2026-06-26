@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vantage Condomínios · Área do Condómino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS VANTAGE
+═══════════════════════════════════════ */
+:root {
+  --gold:      #B8A040;
+  --gold-lt:   #F5F0DC;
+  --gold-dk:   #9A8530;
+  --navy:      #1F3355;
+  --navy-lt:   #EEF1F7;
+  --navy-dk:   #152540;
+  --white:     #FFFFFF;
+  --off:       #F8F7F4;
+  --border:    #E2DDD0;
+  --text1:     #1A1A1A;
+  --text2:     #4A4A4A;
+  --text3:     #8A8A8A;
+  --green:     #2D7A4F;
+  --green-lt:  #EDF7F2;
+  --red:       #C0392B;
+  --red-lt:    #FDF0EE;
+  --amber:     #B7600A;
+  --amber-lt:  #FEF6EC;
+  --radius:    10px;
+  --shadow:    0 2px 8px rgba(31,51,85,.08);
+  --shadow-md: 0 6px 24px rgba(31,51,85,.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--off);
+  color: var(--text1);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; }
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+#app-header {
+  background: var(--navy);
+  padding: 0 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,.2);
+}
+.logo-area { display: flex; align-items: center; gap: 10px; }
+.logo-v {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--white);
+  flex-shrink: 0;
+}
+.logo-text strong {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--white); letter-spacing: .02em;
+}
+.logo-text span {
+  font-size: 10px; color: rgba(255,255,255,.5);
+  text-transform: uppercase; letter-spacing: .1em;
+}
+#header-user {
+  display: flex; align-items: center; gap: 10px;
+}
+.user-pill {
+  background: rgba(255,255,255,.1);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 12px; color: rgba(255,255,255,.8);
+  display: none;
+}
+.btn-logout {
+  font-size: 12px; color: rgba(255,255,255,.5);
+  padding: 4px 8px; border-radius: 6px;
+  transition: color .15s;
+  display: none;
+}
+.btn-logout:hover { color: #fff; }
+
+/* ═══════════════════════════════════════
+   CONTAINER
+═══════════════════════════════════════ */
+.container {
+  max-width: 480px; margin: 0 auto; padding: 0 16px;
+}
+
+/* ═══════════════════════════════════════
+   HERO STRIP
+═══════════════════════════════════════ */
+.hero-strip {
+  background: linear-gradient(135deg, var(--navy-dk), var(--navy));
+  padding: 24px 20px 28px;
+  margin-bottom: 0;
+}
+.hero-strip h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 600;
+  color: var(--white); margin-bottom: 4px;
+}
+.hero-strip p {
+  font-size: 13px; color: rgba(255,255,255,.6);
+}
+.gold-line {
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  margin-bottom: 24px;
+}
+
+/* ═══════════════════════════════════════
+   CARDS
+═══════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: var(--navy); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title::before {
+  content: ''; display: block;
+  width: 3px; height: 14px;
+  background: var(--gold); border-radius: 2px;
+}
+
+/* ═══════════════════════════════════════
+   FORM
+═══════════════════════════════════════ */
+.form-row { margin-bottom: 12px; }
+.form-row label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text2); margin-bottom: 5px;
+}
+.form-row input, .form-row select, .form-row textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px; font-size: 14px; color: var(--text1);
+  background: var(--white);
+  transition: border-color .15s, box-shadow .15s;
+  -webkit-appearance: none;
+}
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(184,160,64,.12);
+}
+.form-row textarea { resize: vertical; min-height: 80px; }
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 11px 18px; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  transition: all .15s; cursor: pointer;
+}
+.btn-full { width: 100%; }
+.btn-gold {
+  background: var(--gold); color: var(--white);
+  border: none;
+}
+.btn-gold:hover { background: var(--gold-dk); }
+.btn-navy {
+  background: var(--navy); color: var(--white);
+}
+.btn-navy:hover { background: var(--navy-dk); }
+.btn-ghost {
+  background: transparent; color: var(--text2);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+.btn-sm { padding: 7px 12px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ═══════════════════════════════════════
+   BADGE / STATUS
+═══════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+}
+.badge-pendente  { background: var(--amber-lt); color: var(--amber); }
+.badge-tratamento { background: var(--navy-lt);  color: var(--navy); }
+.badge-resolvido { background: var(--green-lt);  color: var(--green); }
+
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+}
+.dot-pendente  { background: var(--amber); }
+.dot-tratamento { background: var(--navy); }
+.dot-resolvido { background: var(--green); }
+
+/* ═══════════════════════════════════════
+   OCORRÊNCIA CARD
+═══════════════════════════════════════ */
+.oc-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  margin-bottom: 10px; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+  background: var(--white);
+}
+.oc-card:hover { border-color: var(--gold); box-shadow: var(--shadow); }
+.oc-card.expanded { border-color: var(--gold); }
+.oc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.oc-titulo { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+.oc-meta { font-size: 11px; color: var(--text3); display: flex; gap: 10px; flex-wrap: wrap; }
+.oc-ref { font-size: 11px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.oc-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: none; }
+.oc-card.expanded .oc-detail { display: block; }
+
+/* MENSAGENS */
+.mensagem-thread { margin-top: 10px; }
+.msg {
+  padding: 8px 10px; border-radius: 7px;
+  margin-bottom: 6px; font-size: 13px; line-height: 1.5;
+}
+.msg-condomino { background: var(--gold-lt); border-left: 2px solid var(--gold); }
+.msg-vantage   { background: var(--navy-lt); border-left: 2px solid var(--navy); }
+.msg-autor { font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+.msg-autor.gold { color: var(--gold-dk); }
+.msg-autor.navy { color: var(--navy); }
+.msg-data { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+.msg-input-row {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+.msg-input-row input {
+  flex: 1; padding: 9px 12px;
+  border: 1.5px solid var(--border); border-radius: 7px;
+  font-size: 13px; color: var(--text1);
+}
+.msg-input-row input:focus {
+  outline: none; border-color: var(--gold);
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--navy); color: #fff;
+  padding: 11px 20px; border-radius: 25px;
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-md); z-index: 2000;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.gold { background: var(--gold); }
+
+/* ═══════════════════════════════════════
+   STEPS / PROGRESS
+═══════════════════════════════════════ */
+.step-bar {
+  display: flex; gap: 6px; margin-bottom: 20px;
+}
+.step {
+  flex: 1; height: 3px; border-radius: 2px;
+  background: var(--border);
+  transition: background .3s;
+}
+.step.done { background: var(--gold); }
+
+/* ═══════════════════════════════════════
+   TIPO SELECTOR
+═══════════════════════════════════════ */
+.tipo-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  margin-bottom: 4px;
+}
+.tipo-btn {
+  padding: 9px 4px; border-radius: 7px; text-align: center;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--white); color: var(--text2);
+  transition: all .15s;
+  line-height: 1.3;
+}
+.tipo-btn:hover { border-color: var(--gold); color: var(--gold-dk); }
+.tipo-btn.selected {
+  background: var(--gold-lt); border-color: var(--gold);
+  color: var(--gold-dk);
+}
+.tipo-btn span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+/* ═══════════════════════════════════════
+   EDIFÍCIO INFO
+═══════════════════════════════════════ */
+.edificio-info {
+  background: var(--navy-lt); border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 14px;
+  border-left: 3px solid var(--navy);
+}
+.edificio-info strong { font-size: 13px; color: var(--navy); display: block; margin-bottom: 2px; }
+.edificio-info span { font-size: 12px; color: var(--text3); }
+
+/* ═══════════════════════════════════════
+   LOADING
+═══════════════════════════════════════ */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state {
+  text-align: center; padding: 32px 20px;
+  color: var(--text3);
+}
+.empty-state .icon { font-size: 40px; display: block; margin-bottom: 10px; }
+.empty-state p { font-size: 13px; }
+
+/* ═══════════════════════════════════════
+   OTP INPUT
+═══════════════════════════════════════ */
+.otp-input {
+  font-size: 28px !important; letter-spacing: .4em !important;
+  text-align: center !important; font-weight: 700 !important;
+  padding: 14px !important;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="app-header">
+  <div class="logo-area">
+    <div class="logo-v">V</div>
+    <div class="logo-text">
+      <strong>Vantage</strong>
+      <span>Condomínios</span>
+    </div>
+  </div>
+  <div id="header-user">
+    <span class="user-pill" id="user-pill"></span>
+    <button class="btn-logout" id="btn-logout" onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<!-- APP -->
+<div id="app"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+const API = 'https://vantage-api-production-fc45.up.railway.app';
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  view: 'login',       // login | otp | home | nova | detalhe
+  email: '',
+  fracao: '',
+  token: null,
+  condomino: null,
+  edificios: [],
+  ocorrencias: [],
+  tipoSel: '',
+  ocSel: null,
+  step: 1,            // 1=tipo 2=detalhe
+};
+
+function hoje() { return new Date().toISOString().slice(0,10); }
+function hora() {
+  return new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+}
+function dataFmt(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ═══════════════════════════════════════════════════════
+// API CALLS
+// ═══════════════════════════════════════════════════════
+async function apiPost(path, body, token) {
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(API + path, {method:'POST', headers, body:JSON.stringify(body)});
+  return r.json();
+}
+async function apiGet(path, token) {
+  const headers = {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(API + path, {headers});
+  return r.json();
+}
+async function apiPut(path, body, token) {
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(API + path, {method:'PUT', headers, body:JSON.stringify(body)});
+  return r.json();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, gold = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (gold ? ' gold' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// PERSISTÊNCIA
+// ═══════════════════════════════════════════════════════
+function guardarSessao() {
+  sessionStorage.setItem('vantage_session', JSON.stringify({
+    token: S.token, condomino: S.condomino,
+    edificios: S.edificios, email: S.email, fracao: S.fracao
+  }));
+}
+function carregarSessao() {
+  const raw = sessionStorage.getItem('vantage_session');
+  if (!raw) return false;
+  try {
+    const d = JSON.parse(raw);
+    if (!d.token) return false;
+    S.token = d.token; S.condomino = d.condomino;
+    S.edificios = d.edificios || []; S.email = d.email; S.fracao = d.fracao;
+    return true;
+  } catch(e) { return false; }
+}
+function logout() {
+  sessionStorage.removeItem('vantage_session');
+  S = { view:'login', email:'', fracao:'', token:null, condomino:null, edificios:[], ocorrencias:[], tipoSel:'', ocSel:null, step:1 };
+  document.getElementById('user-pill').style.display = 'none';
+  document.getElementById('btn-logout').style.display = 'none';
+  render();
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER ROUTER
+// ═══════════════════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  if (S.view === 'login')   app.innerHTML = viewLogin();
+  if (S.view === 'otp')     app.innerHTML = viewOTP();
+  if (S.view === 'home')    { app.innerHTML = viewHome(); carregarOcorrencias(); }
+  if (S.view === 'nova')    app.innerHTML = viewNova();
+  if (S.view === 'detalhe') app.innerHTML = viewDetalhe();
+
+  // header user
+  if (S.token && S.condomino) {
+    document.getElementById('user-pill').textContent = S.condomino.nome || S.email;
+    document.getElementById('user-pill').style.display = 'block';
+    document.getElementById('btn-logout').style.display = 'block';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW: LOGIN
+// ═══════════════════════════════════════════════════════
+function viewLogin() {
+  return `
+    <div style="background:linear-gradient(160deg,var(--navy-dk),var(--navy));min-height:220px;padding:40px 20px 60px;text-align:center">
+      <div style="width:72px;height:72px;background:var(--gold);border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center">
+        <span style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:#fff">V</span>
+      </div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:24px;color:#fff;margin-bottom:6px">Área do Condómino</h1>
+      <p style="font-size:13px;color:rgba(255,255,255,.55)">Reporte problemas e acompanhe as suas ocorrências</p>
+    </div>
+    <div style="height:3px;background:linear-gradient(90deg,var(--gold),transparent)"></div>
+
+    <div class="container" style="margin-top:-20px">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Entrar na sua conta</div>
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" id="l-email" placeholder="o-seu-email@exemplo.com"
+            value="${S.email}" inputmode="email" autocomplete="email">
+        </div>
+        <div class="form-row">
+          <label>Fração</label>
+          <input type="text" id="l-fracao" placeholder="ex: 3º Dto, 1º Esq, Cave"
+            value="${S.fracao}" autocomplete="off">
+        </div>
+        <button class="btn btn-gold btn-full" onclick="pedirOTP()" id="btn-login">
+          Receber código de acesso
+        </button>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text3)">
+        Vai receber um código por email.<br>Sem passwords para memorizar.
+      </p>
+    </div>`;
+}
+
+async function pedirOTP() {
+  const email = document.getElementById('l-email').value.trim();
+  const fracao = document.getElementById('l-fracao').value.trim();
+  if (!email || !email.includes('@')) { toast('Introduza um email válido'); return; }
+  if (!fracao) { toast('Introduza o número da sua fração'); return; }
+
+  S.email = email; S.fracao = fracao;
+  const btn = document.getElementById('btn-login');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+
+  try {
+    const r = await apiPost('/v1/auth/login', {email});
+    if (r.erro && r.erro === 'EMAIL_NOT_FOUND') {
+      toast('Email não registado. Contacte a Vantage: gestao@vantagecondominios.pt');
+      btn.innerHTML = 'Receber código de acesso'; btn.disabled = false;
+      return;
+    }
+    // Guardar OTP de debug se existir (modo teste)
+    if (r._debug_otp) S._debug_otp = r._debug_otp;
+    S.view = 'otp'; render();
+  } catch(e) {
+    toast('Erro de ligação. Tente novamente.');
+    btn.innerHTML = 'Receber código de acesso'; btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW: OTP
+// ═══════════════════════════════════════════════════════
+function viewOTP() {
+  const debugInfo = S._debug_otp
+    ? `<div style="background:var(--gold-lt);border:1px dashed var(--gold);border-radius:7px;padding:10px;margin-bottom:12px;text-align:center;font-size:12px;color:var(--gold-dk)">
+        <strong>Modo de teste</strong><br>Código: <strong style="font-size:18px;letter-spacing:.2em">${S._debug_otp}</strong>
+      </div>` : '';
+  return `
+    <div style="background:linear-gradient(160deg,var(--navy-dk),var(--navy));padding:30px 20px 50px;text-align:center">
+      <div style="font-size:40px;margin-bottom:10px">📬</div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:6px">Verifique o seu email</h1>
+      <p style="font-size:13px;color:rgba(255,255,255,.55)">Enviámos um código de 6 dígitos para<br><strong style="color:rgba(255,255,255,.8)">${S.email}</strong></p>
+    </div>
+    <div style="height:3px;background:linear-gradient(90deg,var(--gold),transparent)"></div>
+
+    <div class="container" style="margin-top:-20px">
+      <div class="card">
+        <div class="card-title">Introduzir código</div>
+        ${debugInfo}
+        <div class="form-row">
+          <label>Código de 6 dígitos</label>
+          <input type="number" id="otp-input" class="otp-input"
+            placeholder="000000" maxlength="6" inputmode="numeric"
+            oninput="if(this.value.length===6) verificarOTP()">
+        </div>
+        <button class="btn btn-gold btn-full" onclick="verificarOTP()" id="btn-otp">
+          Confirmar código
+        </button>
+        <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="S.view='login';render()">
+          ← Voltar
+        </button>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px">
+        O código expira em 10 minutos.<br>
+        <button style="color:var(--gold);font-size:12px;cursor:pointer;background:none;border:none;padding:4px" onclick="pedirOTPNovamente()">Reenviar código</button>
+      </p>
+    </div>`;
+}
+
+async function verificarOTP() {
+  const otp = document.getElementById('otp-input').value.trim();
+  if (otp.length !== 6) { toast('Introduza os 6 dígitos do código'); return; }
+
+  const btn = document.getElementById('btn-otp');
+  btn.innerHTML = '<span class="spinner"></span>'; btn.disabled = true;
+
+  try {
+    const r = await apiPost('/v1/auth/verify', {email: S.email, otp});
+    if (r.erro) {
+      toast(r.mensagem || 'Código inválido');
+      btn.innerHTML = 'Confirmar código'; btn.disabled = false;
+      return;
+    }
+    S.token = r.token;
+    S.condomino = {id: r.condominoId, nome: r.nome, edificioIds: r.edificios};
+    guardarSessao();
+
+    // carregar edifícios
+    const ed = await apiGet('/v1/edificios', S.token);
+    S.edificios = ed.edificios || [];
+    guardarSessao();
+
+    S.view = 'home'; render();
+    toast('Bem-vindo, ' + (r.nome || S.email) + '!', true);
+  } catch(e) {
+    toast('Erro de ligação. Tente novamente.');
+    btn.innerHTML = 'Confirmar código'; btn.disabled = false;
+  }
+}
+
+async function pedirOTPNovamente() {
+  await apiPost('/v1/auth/login', {email: S.email});
+  toast('Novo código enviado para ' + S.email, true);
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW: HOME
+// ═══════════════════════════════════════════════════════
+function viewHome() {
+  const ed = S.edificios[0];
+  return `
+    <div class="hero-strip">
+      <h1>Olá${S.condomino && S.condomino.nome ? ', ' + S.condomino.nome.split(' ')[0] : ''}!</h1>
+      <p>Fração ${S.fracao}${ed ? ' · ' + ed.nome : ''}</p>
+    </div>
+    <div style="height:3px;background:linear-gradient(90deg,var(--gold),transparent);margin-bottom:20px"></div>
+
+    <div class="container">
+      <button class="btn btn-gold btn-full" style="margin-bottom:20px;padding:14px" onclick="S.step=1;S.tipoSel='';S.view='nova';render()">
+        + Reportar nova ocorrência
+      </button>
+
+      <div class="card-title" style="margin-bottom:10px;padding:0 2px">As minhas ocorrências</div>
+      <div id="oc-list">
+        <div class="empty-state"><span class="icon">⏳</span><p>A carregar...</p></div>
+      </div>
+    </div>`;
+}
+
+async function carregarOcorrencias() {
+  try {
+    // Simular lista local (a API real teria GET /v1/ocorrencias)
+    const raw = sessionStorage.getItem('vantage_ocs_' + S.email);
+    S.ocorrencias = raw ? JSON.parse(raw) : [];
+    renderOcList();
+  } catch(e) { renderOcList(); }
+}
+
+function guardarOcorrencias() {
+  sessionStorage.setItem('vantage_ocs_' + S.email, JSON.stringify(S.ocorrencias));
+}
+
+function renderOcList() {
+  const el = document.getElementById('oc-list');
+  if (!el) return;
+  if (!S.ocorrencias.length) {
+    el.innerHTML = `<div class="empty-state">
+      <span class="icon">🏠</span>
+      <p>Ainda não tem ocorrências registadas.<br>Use o botão acima para reportar um problema.</p>
+    </div>`;
+    return;
+  }
+  const ativas = S.ocorrencias.filter(o=>o.estado!=='resolvido');
+  const resolvidas = S.ocorrencias.filter(o=>o.estado==='resolvido');
+  let html = '';
+  if (ativas.length) {
+    html += `<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px">Em curso (${ativas.length})</div>`;
+    ativas.forEach(o => { html += htmlOcCard(o); });
+  }
+  if (resolvidas.length) {
+    html += `<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin:14px 0 8px">Resolvidas (${resolvidas.length})</div>`;
+    resolvidas.forEach(o => { html += htmlOcCard(o); });
+  }
+  el.innerHTML = html;
+}
+
+function htmlOcCard(o) {
+  const badges = {
+    pendente: '<span class="badge badge-pendente"><span class="status-dot dot-pendente"></span>Em análise</span>',
+    em_tratamento: '<span class="badge badge-tratamento"><span class="status-dot dot-tratamento"></span>A ser tratado</span>',
+    resolvido: '<span class="badge badge-resolvido"><span class="status-dot dot-resolvido"></span>Resolvido</span>'
+  };
+  const nMsgs = (o.mensagens||[]).length;
+  return `
+    <div class="oc-card" id="oc-${o.id}" onclick="toggleOc(${o.id})">
+      <div class="oc-header">
+        <div style="flex:1">
+          <div class="oc-titulo">${o.titulo}</div>
+          <div class="oc-meta">
+            <span>${o.tipo}</span>
+            <span>${dataFmt(o.dataCriacao)}</span>
+            ${nMsgs ? `<span>💬 ${nMsgs}</span>` : ''}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          ${badges[o.estado]||''}
+          <div class="oc-ref" style="margin-top:4px">${o.referencia||''}</div>
+        </div>
+      </div>
+      <div class="oc-detail">
+        ${o.obs ? `<p style="font-size:13px;color:var(--text2);margin-bottom:10px">${o.obs}</p>` : ''}
+        <div class="mensagem-thread" id="thread-${o.id}">
+          ${(o.mensagens||[]).map(m => `
+            <div class="msg ${m.de==='condomino'?'msg-condomino':'msg-vantage'}">
+              <div class="msg-autor ${m.de==='condomino'?'gold':'navy'}">${m.de==='condomino'?'Você':'Vantage Condomínios'}</div>
+              ${m.texto}
+              <div class="msg-data">${m.data||''}</div>
+            </div>`).join('')}
+        </div>
+        ${o.estado !== 'resolvido' ? `
+        <div class="msg-input-row">
+          <input type="text" id="msg-${o.id}" placeholder="Acrescentar informação…"
+            onkeydown="if(event.key==='Enter')enviarMensagem(${o.id})">
+          <button class="btn btn-navy btn-sm" onclick="enviarMensagem(${o.id})">Enviar</button>
+        </div>` : ''}
+        ${o.estado === 'resolvido' ? `
+          <div style="background:var(--green-lt);border-radius:7px;padding:10px;margin-top:8px;font-size:12px;color:var(--green);text-align:center">
+            ✅ Resolvida em ${dataFmt(o.dataFecho)}
+          </div>` : ''}
+      </div>
+    </div>`;
+}
+
+function toggleOc(id) {
+  const card = document.getElementById('oc-'+id);
+  card.classList.toggle('expanded');
+}
+
+function enviarMensagem(id) {
+  const input = document.getElementById('msg-'+id);
+  const texto = input.value.trim();
+  if (!texto) return;
+  const oc = S.ocorrencias.find(o=>o.id===id);
+  if (!oc) return;
+  if (!oc.mensagens) oc.mensagens = [];
+  oc.mensagens.push({de:'condomino', texto, data: hoje() + ' ' + hora()});
+  guardarOcorrencias();
+  renderOcList();
+  // Reexpandir o card
+  setTimeout(() => {
+    const card = document.getElementById('oc-'+id);
+    if (card) card.classList.add('expanded');
+  }, 10);
+  toast('Mensagem enviada');
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW: NOVA OCORRÊNCIA
+// ═══════════════════════════════════════════════════════
+const TIPOS = [
+  {id:'Manutenção',   emoji:'🔧', label:'Manutenção'},
+  {id:'Infiltração',  emoji:'💧', label:'Infiltração'},
+  {id:'Elevador',     emoji:'🛗', label:'Elevador'},
+  {id:'Iluminação',   emoji:'💡', label:'Iluminação'},
+  {id:'Segurança',    emoji:'🔒', label:'Segurança'},
+  {id:'Limpeza',      emoji:'🧹', label:'Limpeza'},
+  {id:'Saneamento',   emoji:'🚿', label:'Saneamento'},
+  {id:'Obra',         emoji:'🏗️', label:'Obra'},
+  {id:'Arranjo',      emoji:'🪟', label:'Arranjo'},
+  {id:'Legal',        emoji:'📋', label:'Legal'},
+  {id:'Financeiro',   emoji:'💶', label:'Financeiro'},
+  {id:'Outro',        emoji:'📌', label:'Outro'},
+];
+
+function viewNova() {
+  const ed = S.edificios[0];
+  return `
+    <div style="background:var(--navy);padding:16px 20px;display:flex;align-items:center;gap:10px">
+      <button onclick="S.view='home';render()" style="color:rgba(255,255,255,.6);font-size:20px;line-height:1">←</button>
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#fff">Nova ocorrência</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5)">${ed?ed.nome:''}</div>
+      </div>
+    </div>
+    <div style="height:3px;background:linear-gradient(90deg,var(--gold),transparent);margin-bottom:20px"></div>
+
+    <div class="container">
+      <div class="step-bar">
+        <div class="step ${S.step>=1?'done':''}"></div>
+        <div class="step ${S.step>=2?'done':''}"></div>
+      </div>
+
+      ${S.step===1 ? stepTipo() : stepDetalhe()}
+    </div>`;
+}
+
+function stepTipo() {
+  return `
+    <div class="card">
+      <div class="card-title">Qual é o problema?</div>
+      <div class="tipo-grid">
+        ${TIPOS.map(t => `
+          <div class="tipo-btn ${S.tipoSel===t.id?'selected':''}" onclick="S.tipoSel='${t.id}';renderTipos()">
+            <span>${t.emoji}</span>${t.label}
+          </div>`).join('')}
+      </div>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="if(S.tipoSel){S.step=2;render()}else{toast('Selecione o tipo de problema')}" style="margin-top:4px">
+      Continuar →
+    </button>`;
+}
+
+function renderTipos() {
+  document.getElementById('app').innerHTML = viewNova();
+}
+
+function stepDetalhe() {
+  const t = TIPOS.find(t=>t.id===S.tipoSel);
+  return `
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <span style="font-size:24px">${t?t.emoji:''}</span>
+        <span style="font-weight:600;color:var(--navy)">${S.tipoSel}</span>
+        <button onclick="S.step=1;render()" style="margin-left:auto;font-size:12px;color:var(--text3)">Alterar</button>
+      </div>
+      <div class="form-row">
+        <label>Descrição breve *</label>
+        <input type="text" id="n-titulo" placeholder="Ex: Portão da garagem não abre" maxlength="200">
+      </div>
+      <div class="form-row">
+        <label>Detalhes adicionais</label>
+        <textarea id="n-obs" placeholder="Descreva o problema com mais detalhe — desde quando acontece, localização exacta, etc."></textarea>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="submeterOcorrencia()" id="btn-submeter">
+      Submeter ocorrência
+    </button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="S.step=1;render()">
+      ← Voltar
+    </button>`;
+}
+
+async function submeterOcorrencia() {
+  const titulo = document.getElementById('n-titulo').value.trim();
+  const obs    = document.getElementById('n-obs').value.trim();
+  if (!titulo) { toast('Descreva brevemente o problema'); return; }
+
+  const ed = S.edificios[0];
+  if (!ed) { toast('Sem edifício associado. Contacte a Vantage.'); return; }
+
+  const btn = document.getElementById('btn-submeter');
+  btn.innerHTML = '<span class="spinner"></span> A enviar…'; btn.disabled = true;
+
+  try {
+    const r = await apiPost('/v1/ocorrencias', {
+      edificioId: ed.id, titulo, tipo: S.tipoSel, obs
+    }, S.token);
+
+    if (r.erro) {
+      toast(r.mensagem || 'Erro ao submeter'); btn.innerHTML='Submeter ocorrência'; btn.disabled=false; return;
+    }
+
+    // Guardar localmente
+    const nova = {
+      id: r.id, referencia: r.referencia, titulo, tipo: S.tipoSel, obs,
+      estado: 'pendente', dataCriacao: r.dataCriacao || hoje(),
+      dataFecho: null, mensagens: [], prazo: r.prazo
+    };
+    S.ocorrencias.unshift(nova);
+    guardarOcorrencias();
+
+    S.view = 'home'; render();
+    toast('Ocorrência ' + r.referencia + ' registada!', true);
+  } catch(e) {
+    toast('Erro de ligação. Tente novamente.');
+    btn.innerHTML='Submeter ocorrência'; btn.disabled=false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+if (carregarSessao()) {
+  S.view = 'home';
+} else {
+  S.view = 'login';
+}
+render();
+</script>
+</body>
+</html>
